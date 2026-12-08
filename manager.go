@@ -484,6 +484,50 @@ wait:
 	return errors.Join(errs...)
 }
 
+// ---------- 查询 ----------
+
+// ServiceInfo 描述一个已注册的 Subject 及其配置。
+type ServiceInfo struct {
+	Subject     string
+	Queue       string // Queue Group，空表示未使用
+	Concurrency int
+	QueueSize   int
+	Timeout     time.Duration
+	Overflow    OverflowPolicy
+}
+
+// Subjects 返回所有已注册的 Subject，顺序与注册顺序一致。
+// Start 前后均可调用。
+func (m *Manager) Subjects() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	out := make([]string, 0, len(m.services))
+	for _, s := range m.services {
+		out = append(out, s.subject)
+	}
+	return out
+}
+
+// Services 返回所有已注册 Subject 的详细配置。
+func (m *Manager) Services() []ServiceInfo {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	out := make([]ServiceInfo, 0, len(m.services))
+	for _, s := range m.services {
+		out = append(out, ServiceInfo{
+			Subject:     s.subject,
+			Queue:       s.cfg.queue,
+			Concurrency: s.concurrency,
+			QueueSize:   s.cfg.queueSize,
+			Timeout:     s.cfg.timeout,
+			Overflow:    s.cfg.overflow,
+		})
+	}
+	return out
+}
+
 // ---------- 统计 ----------
 
 // ServiceStats 是单个 Subject 的运行统计。

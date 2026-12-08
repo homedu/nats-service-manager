@@ -51,7 +51,7 @@ func main() {
 			case <-ctx.Done(): // 超时或关闭时及时退出
 				return nil, ctx.Err()
 			}
-			
+
 			return []byte(`{"ok": true}`), nil
 		},
 		natsmgr.WithQueueGroup("order-workers"),
@@ -68,6 +68,8 @@ func main() {
 		}))
 
 	//////////////////////////////////////////////////////////////
+
+	log.Println("registered subjects:", mgr.Subjects())
 
 	if err := mgr.Start(); err != nil {
 		log.Fatal(err)
